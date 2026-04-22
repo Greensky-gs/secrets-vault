@@ -1,3 +1,20 @@
-fn main() {
-    println!("Hello, world!");
+extern crate dotenv;
+
+mod database;
+
+use dotenv::dotenv;
+use std::env;
+
+use crate::database::{Database};
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> anyhow::Result<()> {
+    dotenv().ok();
+    
+    let database = Database::new(&env::var("DATABASE_URL").expect("No database url provided")).await.expect("Database cannot be created");
+    database.prepare().await?;
+
+    Ok(())
 }
+
+
