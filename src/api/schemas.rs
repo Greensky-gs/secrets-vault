@@ -11,3 +11,14 @@ pub struct CreateSchema {
     pub username: String,
     pub password: String
 }
+
+#[derive(Serialize, Deserialize)]
+pub struct CreateVaultSchema {
+    pub name: String,
+    pub password: String
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct DeleteVault {
+    pub vault_id: u128
+}

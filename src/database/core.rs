@@ -59,6 +59,10 @@ impl Database {
             .execute(&self.pool)
             .await?;
 
+        let _ = sqlx::query!(r#"CREATE UNIQUE INDEX uq_vault ON vault(entry_name, uuid);"#)
+            .execute(&self.pool)
+            .await;
+
         Ok(true)
     }
 
@@ -133,7 +137,9 @@ impl Database {
         }
         let allowed = AllowedIp::new(ip, id.unwrap());
 
-        self.allowed_ips.entry(ip).or_insert(allowed);
+        println!("Id = {}", id.unwrap());
+        self.allowed_ips.insert(ip, allowed);
+        println!("Registed : {}", self.allowed_ips.get(&ip).unwrap().uuid);
         self.check_clear();
         return true;
     }
@@ -197,5 +203,33 @@ impl Database {
         }
 
         return Some(true);
+    }
+
+    pub async fn insert_vault_entry(&self, name: String, password: String, uuid: u128) -> Option<bool> {
+        let res = sqlx::query!("INSERT INTO vault (entry_name, entry_password, uuid) VALUES (?, ?, ?)", name, password, uuid.to_string())
+            .execute(&self.pool)
+            .await;
+
+        if let Err(error) = res {
+            if let sqlx::Error::Database(db_err) = error {
+                if db_err.is_unique_violation() {
+                    return Some(false);
+                }
+            }
+            return None;
+        }
+
+        return Some(true);
+    }
+    
+    pub async fn delete_vault(&self, vault_id: u128) -> bool {
+        let res = sqlx::query!("DELETE FROM vault WHERE id=?", vault_id.to_string())
+            .execute(&self.pool)
+            .await;
+
+        if let Err(_) = res {
+            return false;
+        }
+        return true;
     }
 }

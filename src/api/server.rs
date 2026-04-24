@@ -15,7 +15,9 @@ pub struct AppState {
 pub async fn start_server(database: Database) {
     let app = Router::new()
         .route("/", get(handlers::root))
-        .route("/vault", get(handlers::vault))
+        .route("/vault/get", get(handlers::vault))
+        .route("/vault/add", post(handlers::add_entry))
+        .route("/vault/delete", post(handlers::delete_vault))
         .route("/account/connect", post(handlers::connect))
         .route("/account/create", post(handlers::create_account))
         .with_state(Arc::new(Mutex::new(AppState {

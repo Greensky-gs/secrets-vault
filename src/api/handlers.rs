@@ -125,3 +125,122 @@ pub async fn create_account(
         "code": 200
     })));
 }
+
+pub async fn add_entry(
+    State(data): State<Arc<Mutex<AppState>>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    Json(body): Json<schemas::CreateVaultSchema>
+) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    let allowed = data
+        .lock()
+        .await
+        .db.allowed(addr.ip());
+    if !allowed {
+        return Err((StatusCode::UNAUTHORIZED, Json(
+            serde_json::json!({
+                "status": "fail",
+                "code": 401,
+                "message": "Unauthaurized"
+            })
+        )));
+    }
+    let id = data
+        .lock()
+        .await
+        .db.get_allowed_uid(addr.ip())
+        .unwrap();
+
+    let insert_res = data
+        .lock()
+        .await
+        .db.insert_vault_entry(body.name, body.password, id)
+        .await;
+
+    if insert_res.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "code": 500,
+            "message": "Internal server error"
+        }))));
+    }
+    let insert_res = insert_res.unwrap();
+    if !insert_res {
+        return Ok(Json(json!({
+            "status": "fail",
+            "code": 201,
+            "message": "Name already used"
+        })));
+    }
+    
+    return Ok(Json(json!({
+        "status": "success",
+        "code": 200
+    })));
+}
+
+pub async fn delete_vault(
+    State(data): State<Arc<Mutex<AppState>>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    Json(body): Json<schemas::DeleteVault>
+) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    let allowed = data
+        .lock()
+        .await
+        .db.allowed(addr.ip());
+
+    if !allowed {
+        return Err((StatusCode::UNAUTHORIZED, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Unauthorized",
+        }))));
+    }
+
+    let id = data
+        .lock()
+        .await
+        .db.get_allowed_uid(addr.ip());
+    if id.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+    let id = id.unwrap();
+    let vault = data
+        .lock()
+        .await
+        .db.get_vault(id)
+        .await;
+
+    if vault.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+    let vault = vault.unwrap();
+
+    if !vault.iter().any(|el| el.id == body.vault_id) {
+        return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({
+            "status": "fail",
+            "message": "forbidden"
+        })))); 
+    }
+
+    let deleted = data
+        .lock()
+        .await
+        .db.delete_vault(body.vault_id)
+        .await;
+    if !deleted {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+
+    return Ok(Json(json!({
+        "status": "success",
+        "message": "done"
+    })))
+}

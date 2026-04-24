@@ -10,10 +10,10 @@ pub struct User {
 
 #[derive(serde::Serialize)]
 pub struct VaultValue {
-    entry_name: String,
-    entry_password: String,
-    user_id: u128,
-    id: u128
+    pub entry_name: String,
+    pub entry_password: String,
+    pub user_id: u128,
+    pub id: u128
 }
 pub struct AllowedIp {
     pub ip: IpAddr,
