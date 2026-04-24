@@ -6,7 +6,6 @@ use sqlx::MySqlPool;
 use crate::database::structures::*;
 
 pub struct Database {
-    pub url: String,
     pub allowed_ips: HashMap<IpAddr, AllowedIp>,
     
     connections: u8,
@@ -31,7 +30,6 @@ impl Database {
         let conn = conn.unwrap();
 
         let database = Database {
-            url: url.to_string(),
             allowed_ips: HashMap::new(),
             pool: conn,
             connections: 0
