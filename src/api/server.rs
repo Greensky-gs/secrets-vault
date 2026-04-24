@@ -20,6 +20,7 @@ pub async fn start_server(database: Database) {
         .route("/vault/delete", post(handlers::delete_vault))
         .route("/account/connect", post(handlers::connect))
         .route("/account/create", post(handlers::create_account))
+        .route("/account/disconnect", get(handlers::disconnect).post(handlers::disconnect))
         .with_state(Arc::new(Mutex::new(AppState {
             db: database
         })));

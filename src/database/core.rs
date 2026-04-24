@@ -137,9 +137,7 @@ impl Database {
         }
         let allowed = AllowedIp::new(ip, id.unwrap());
 
-        println!("Id = {}", id.unwrap());
         self.allowed_ips.insert(ip, allowed);
-        println!("Registed : {}", self.allowed_ips.get(&ip).unwrap().uuid);
         self.check_clear();
         return true;
     }
@@ -231,5 +229,9 @@ impl Database {
             return false;
         }
         return true;
+    }
+
+    pub fn unallow(&mut self, ip: IpAddr) {
+        self.allowed_ips.remove(&ip);
     }
 }

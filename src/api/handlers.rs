@@ -244,3 +244,18 @@ pub async fn delete_vault(
         "message": "done"
     })))
 }
+
+pub async fn disconnect(
+    State(data): State<Arc<Mutex<AppState>>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    data
+        .lock()
+        .await
+        .db
+        .unallow(addr.ip());
+    return Ok(Json(json!({
+        "status": "success",
+        "message": "ok"
+    })));
+}
