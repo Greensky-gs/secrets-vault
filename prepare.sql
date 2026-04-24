@@ -9,5 +9,6 @@ CREATE TABLE IF NOT EXISTS vault (
 	entry_name TEXT(255),
 	entry_password TEXT(255),
 	uuid BIGINT(128) REFERENCES users(id),
-	id BIGINT(128) PRIMARY KEY AUTO_INCREMENT
+	id BIGINT(128) PRIMARY KEY AUTO_INCREMENT,
+	UNIQUE(entry_name)
 );
