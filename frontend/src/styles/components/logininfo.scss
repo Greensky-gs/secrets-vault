@@ -1,0 +1,17 @@
+.logininfo {
+    top: 0;
+    right: 0;
+    position: fixed;
+    margin-right: 10px;
+    margin-top: 10px;
+
+    vertical-align: center;
+}
+
+.loginbutton {
+    margin-right: 20px;
+    transition: transform 0.2s ease-in;
+}
+.loginbutton:hover {
+    transform: scale(1.2);
+}

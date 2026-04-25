@@ -25,7 +25,7 @@ pub async fn start_server(database: Database) {
             db: database
         })));
     
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3003").await.unwrap();
     println!("Started server on port 3000");
     axum::serve(listener, app
         .into_make_service_with_connect_info::<SocketAddr>()
