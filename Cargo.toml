@@ -3,6 +3,10 @@ name = "secrets-vault"
 version = "0.1.0"
 edition = "2024"
 
+[[bin]]
+name="backend"
+path="backend/main.rs"
+
 [dependencies]
 tokio = { version = "1.52.1", features = ["full"] }
 sqlx = { version = "0.8", features = [ "runtime-tokio", "tls-native-tls", "mysql" ] }
