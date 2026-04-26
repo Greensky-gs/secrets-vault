@@ -64,25 +64,25 @@ impl Database {
         Ok(true)
     }
 
-    pub async fn check_connection(&self, input_name: String, input_password: String) -> bool {
+    pub async fn check_connection(&self, input_name: String, input_password: String) -> (bool, u128) {
         let res = sqlx::query!(r#"SELECT password, id FROM users WHERE name=?"#, input_name)
             .fetch_all(&self.pool)
             .await;
         if let Err(error) = res {
             println!("Error: {:#}", error);
-            return false;
+            return (false, 0);
         }
         let res = res.unwrap();
 
         if res.len() != 1 {
-            return false;
+            return (false, 0);
         }
 
         let user = User::new(input_name, res[0].password.clone().unwrap(), res[0].id.try_into().unwrap());
 
         let hashed_input = get_hashed(input_password);
 
-        return hashed_input == user.password;
+        return (hashed_input == user.password, user.id);
     }
     
     pub async fn get_vault(&mut self, uid: u128) -> Option<Vec<VaultValue>> {

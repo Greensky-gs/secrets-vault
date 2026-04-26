@@ -1,5 +1,6 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
+use chrono::{Duration, Local};
 use tokio::sync::Mutex;
 
 use axum::extract::ConnectInfo;
@@ -29,7 +30,7 @@ pub async fn connect(
         .db.check_connection(body.username.clone(), body.password)
         .await;
 
-    if res {
+    if res.0 {
         data
             .lock()
             .await
@@ -37,7 +38,9 @@ pub async fn connect(
             .await;
         return Ok(Json(json!({
             "status": "success",
-            "code": 200
+            "code": 200,
+            "user_id": res.1,
+            "expires_at": Local::now() + Duration::minutes(20)
         })));
     } else {
         return Ok(Json(json!({

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import Bar from "../components/Bar";
 import { ConnexionOption } from "../core/types";
+import { generateEnigma } from "../structures/generate";
 
 const User = ({ connexion, setConnexion }: ConnexionOption) => {
 	const navigate = useNavigate();
@@ -32,7 +33,9 @@ const User = ({ connexion, setConnexion }: ConnexionOption) => {
 
 		if (!newPhrase) return alert("No phrase specified");
 		if (!connexion.connected(connexion)) return alert("You are not connected anymore");
+		if (newPhrase.length < 7) return alert("The vault phrase must be at least 7 characters");
 		connexion.vault_phrase = newPhrase;
+		connexion.enigma = generateEnigma(newPhrase);
 		setConnexion(connexion);
 
 		alert("Vault phrase updated");
