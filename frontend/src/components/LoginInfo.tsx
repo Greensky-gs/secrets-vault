@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { ConnexionOption } from "../core/types";
+import { clearSession } from "../tools/session";
 
 const LoginInfo = ({ connexion, setConnexion }: ConnexionOption) => {
 	const navigate = useNavigate();
@@ -16,6 +17,7 @@ const LoginInfo = ({ connexion, setConnexion }: ConnexionOption) => {
 			connexion.user_id = null;
 			
 			setConnexion(connexion);
+			clearSession()
 			navigate("/");
 		}
 	}

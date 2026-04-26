@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ConnexionOption } from "../core/types";
 import { useNavigate } from "react-router-dom";
+import { saveSession } from "../tools/session";
 
 const LoginPage = ({ connexion, setConnexion }: ConnexionOption) => {
 	const [errorContent, setErrorContent] = useState('');
@@ -57,6 +58,7 @@ const LoginPage = ({ connexion, setConnexion }: ConnexionOption) => {
 			connexion.user_id = data.user_id;
 			connexion.expires_at = new Date(data.expires_at);
 			setConnexion(connexion);
+			saveSession(connexion);
 
 			navigate("/user");
 		} else {

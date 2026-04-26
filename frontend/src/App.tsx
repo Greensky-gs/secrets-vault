@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import { Connexion } from './core/types';
 import User from './pages/User';
+import { getSession } from './tools/session';
 
 const App = () => {
 	const [connexion, setConnexion] = useState({
@@ -16,6 +17,13 @@ const App = () => {
 		connected: ((data: Connexion) => data.expires_at != null && data.expires_at.getTime() > new Date().getTime()),
 		vault_phrase: null
 	} as Connexion);
+
+	const savedSession = getSession();
+	if (savedSession != null) {
+		connexion.username = savedSession.username;
+		connexion.user_id = savedSession.user_id;
+		connexion.expires_at = savedSession.expires_at;
+	}
 
     return (
         <BrowserRouter>
