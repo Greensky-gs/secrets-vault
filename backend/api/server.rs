@@ -2,7 +2,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::http::Method;
+use axum::http::{Method, header};
 use axum::routing::{get, post};
 use tokio::sync::Mutex;
 use tower_http::cors::{CorsLayer, Any};
@@ -17,6 +17,7 @@ pub struct AppState {
 pub async fn start_server(database: Database) {
     let cors = CorsLayer::new()
         .allow_origin(Any)
+        .allow_headers([header::CONTENT_TYPE])
         .allow_methods([ Method::GET, Method::POST ]);
 
     let app = Router::new()
