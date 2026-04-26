@@ -26,6 +26,8 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 	const enigma = connexion.enigma as EnigmaMachine;
 
 	const [vault, setVault] = useState([] as VaultTranslatedType[]);
+	const [updates, setUpdate] = useState(0);
+	const increaseUpdate = () => setUpdate(updates + 1);
 
 	useEffect(() => {
 		(async() => {
@@ -35,18 +37,13 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 				alert("Something went wrong");
 				return;
 			}
-			console.log(vaultData);
 			const json = await vaultData.json();
 			if (!json) return alert("Something went wrong");
 
-			console.log(json);
 			const vaultResponse = json.data as VaultType[];
-
 			const response = vaultResponse.map(x => {
-				console.log(`Digesting ${x.entry_name}...`);
 				const name = enigma.digest(x.entry_name);
 				enigma.reset();
-				console.log(`Digesting ${x.entry_password}...`);
 				const password = enigma.digest(x.entry_password);
 				enigma.reset();
 
@@ -57,13 +54,22 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 			}) as VaultTranslatedType[];
 			setVault(response);
 		})()
-	}, [])
+	}, [updates])
 
 	return (<div className="vault">
 		<div className="vaultcontainer">
-			{vault.map((element) => (<Card name={element.name} password={element.password} id={element.id}></Card>))}
+			{vault.map((element, i) => (
+				<Card
+				key={i}
+				options={{
+					connexion,
+					setConnexion,
+				}}
+				increaser={increaseUpdate}
+				card={element}></Card>
+			))}
 		</div>
-		<Plus connexion={connexion} setConnexion={setConnexion} />
+		<Plus option={{ connexion, setConnexion }} increaser={increaseUpdate}/>
 	</div>);
 };
 

@@ -3,7 +3,7 @@ import { ConnexionOption } from "../core/types";
 import Popup from 'reactjs-popup';
 import { useNavigate } from "react-router-dom";
 
-const Plus = ({ connexion }: ConnexionOption) => {
+const Plus = ({ option: { connexion }, increaser }: { option: ConnexionOption, increaser: () => void }) => {
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 	const [nameInput, setNameInput] = useState("");
@@ -64,6 +64,7 @@ const Plus = ({ connexion }: ConnexionOption) => {
 		setNameInput("");
 		setPasswordInput("");
 		setOpen(false);
+		increaser();
 	}
 
 	return (<div className="icon clickable">

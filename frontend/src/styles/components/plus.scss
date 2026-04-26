@@ -11,6 +11,7 @@
   background-color: cyan;
   padding: 10px 10px;
   border-radius: 45%;
+  border-bottom-right-radius: 35%;
 }
 .add.icon {
   transition: transform 0.2s ease-out;
@@ -21,7 +22,7 @@
 }
 
 .addpopup {
-  background-color:red;
+  background-color: rgb(125, 59, 247);
   padding: 30px 50px;
   border-radius: 20px;
   z-index: 2;
@@ -55,10 +56,3 @@
   animation: fadingin 1s ease-out forwards;
 }
 
-@keyframes fadingin {
-  from {
-    opacity: 0;
-  } to {
-    opacity: 1;
-  }
-}
