@@ -209,21 +209,20 @@ pub async fn delete_vault(
         }))));
     }
     let id = id.unwrap();
-    let vault = data
+    let owner_id = data
         .lock()
         .await
-        .db.get_vault(id)
+        .db.get_vault_owner_id(body.vault_id)
         .await;
 
-    if vault.is_none() {
+    if owner_id.is_none() {
         return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
             "status": "fail",
             "message": "Internal server error"
         }))));
     }
-    let vault = vault.unwrap();
 
-    if !vault.iter().any(|el| el.id == body.vault_id) {
+    if owner_id.unwrap() != id {
         return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({
             "status": "fail",
             "message": "forbidden"
@@ -271,6 +270,60 @@ pub async fn edit_vault(
     let allowed = data
         .lock()
         .await
-        .db.allowed(addr.ip())
+        .db.allowed(addr.ip());
+
+    if !allowed {
+        return Err((StatusCode::UNAUTHORIZED, Json(serde_json::json!({
+            "message": "unauthorized",
+            "status": "fail"
+        }))));
+    }
+    let id = data
+        .lock()
+        .await
+        .db.get_allowed_uid(addr.ip());
+
+    if id.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+    let id = id.unwrap();
+    let owner_id = data
+        .lock()
+        .await
+        .db.get_vault_owner_id(body.vault_id)
         .await;
+
+    if owner_id.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+
+    if owner_id.unwrap() != id {
+        return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({
+            "status": "fail",
+            "message": "forbidden"
+        })))); 
+    }
+
+    let res = data
+        .lock()
+        .await
+        .db
+        .update_vault(
+            body.vault_id,
+            body.name,
+            body.password
+        )
+        .await;
+
+    return Ok(Json(json!({
+        "message": "ok",
+        "result": res
+    })));
 }
+

@@ -2,7 +2,7 @@ use std::{collections::HashMap, net::IpAddr};
 
 use chrono::Local;
 use sha2::{Digest, Sha256};
-use sqlx::MySqlPool;
+use sqlx::{Execute, MySql, MySqlPool, QueryBuilder, mysql::MySqlArguments, query::Query};
 use crate::database::structures::*;
 
 pub struct Database {
@@ -231,5 +231,61 @@ impl Database {
 
     pub fn unallow(&mut self, ip: IpAddr) {
         self.allowed_ips.remove(&ip);
+    }
+    
+    pub async fn get_vault_owner_id(&self, vault_id: u128) -> Option<u128> {
+        let res = sqlx::query!("SELECT uuid FROM vault WHERE id=?", vault_id.to_string())
+            .fetch_one(&self.pool)
+            .await;
+        if let Err(error) = res {
+            println!("{:#}", error);
+            return None;
+        }
+
+        return Some(res
+            .unwrap()
+            .uuid
+            .expect("User id cannot be null")
+            .try_into()
+            .expect("Conversion")
+        );
+    }
+    pub async fn update_vault(&self, vault_id: u128, name: Option<String>, password: Option<String>) -> bool {
+        if name.is_none() && password.is_none() {
+            return false;
+        }
+        let mut query_builder: QueryBuilder<MySql> = QueryBuilder::new("UPDATE vault SET ");
+
+        if let Some(ref value) = name {
+            query_builder.push("entry_name = ");
+            query_builder.push_bind(value);
+        }
+        if let Some(ref value) = password {
+            if name.is_some() {
+                query_builder.push(", ");
+            }
+            query_builder.push("entry_password = ");
+            query_builder.push_bind(value);
+        }
+        query_builder.push(" WHERE id = ");
+        dbg!("vault_id = {}", vault_id);
+        query_builder.push_bind(vault_id.to_string());
+
+        let query = query_builder
+            .build()
+            .sql();
+
+        dbg!(query);
+        let res = sqlx::query(query)
+            .bind(name.clone())
+            .bind(password.clone())
+            .bind(vault_id.to_string())
+            .execute(&self.pool)
+            .await;
+        if let Err(error) = res {
+            println!("{:#}", error);
+            return false;
+        }
+        return res.unwrap().rows_affected() > 0;
     }
 }
