@@ -11,13 +11,6 @@ use serde_json::json;
 use crate::api::server::{AppState};
 use crate::api::schemas;
 
-pub async fn root() -> impl IntoResponse {
-    Json(json!({
-        "status": "success",
-        "code": 200
-    }))
-}
-
 #[axum::debug_handler]
 pub async fn connect(
     State(data): State<Arc<Mutex<AppState>>>,
