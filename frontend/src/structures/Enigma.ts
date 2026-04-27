@@ -1,4 +1,4 @@
-export const enigmaAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 &\"'(-_)=~#{[|`\\^@]}°+€$%*,?;.:/!<>";
+export const enigmaAlphabet = "abcdef0123456789";
 const enigmaAlphabetLength = enigmaAlphabet.length;
 
 export class EnigmaRotor {
@@ -104,33 +104,28 @@ export class EnigmaMachine {
 	private plugboard: EnigmaPlugboard;
 
 	constructor(options: EnigmaMachineOptions) {
-		this.firstRotor = options.firstRotor ?? new EnigmaRotor(0, 10, "Mx5*LF,K{l<s9kAP#|$.\'Q_H`oz72qg@?I&NT\"YO/ySR>^G°0bfv~3JjWw(}D]p1 iE[d:ZhV=+6m8ctUr4B\\a;X%!uCe)€n-");
-		this.secondRotor = options.secondRotor ?? new EnigmaRotor(15, 10, "37Y$- ]JtD4CQ?a9#2!;u{}\'RU=odzx<wv&5(WyI.0m[HZMB6/E^%)\\XN°€b`cS_L:>Kp1n@rFVjh8P,A|+lgqOT~*kifG\"es");
-		this.thirdRotor = options.thirdRotor ?? new EnigmaRotor(9, 19, "!TG+>L&\\w3#E%8m7\'Mfs\")-Y6b0t2z`Vn/j=J1X{i*luRp€CQWHk^g<$UFr;@|o 4Nv,[I:c5a]xy_?Dq~O.B(eh°SKAd9Z}P");
+		this.firstRotor = options.firstRotor ?? new EnigmaRotor(0, 10, "4a80b51cf379e6f2");
+		this.secondRotor = options.secondRotor ?? new EnigmaRotor(15, 10, "056c72483fbeda1");
+		this.thirdRotor = options.thirdRotor ?? new EnigmaRotor(9, 19, "8c716b3e0f25da49");
 		this.reflector = options.reflector ?? new EnigmaReflector([
-			[ '/', '$' ], [ 'i', 'D' ],  [ ' ', ';' ],
-			[ 'Y', 'y' ], [ 'e', 'k' ],  [ 'V', 'b' ],
-			[ 'h', '!' ], [ ',', '.' ],  [ '#', '`' ],
-			[ 'S', '8' ], [ ']', '°' ],  [ "'", 'd' ],
-			[ 'O', 'w' ], [ 'T', ':' ],  [ 'o', 'R' ],
-			[ 'v', '1' ], [ 'H', 'P' ],  [ '3', 'L' ],
-			[ '=', '_' ], [ '5', '(' ],  [ 'a', '0' ],
-			[ '9', 'c' ], [ 'C', '-' ],  [ 'F', 'J' ],
-			[ '}', '>' ], [ 'p', '{' ],  [ '7', '2' ],
-			[ 'Z', '?' ], [ 'W', '4' ],  [ '6', '*' ],
-			[ '|', 'r' ], [ ')', 'l' ],  [ '"', 'K' ],
-			[ '@', 'M' ], [ 'm', 'I' ],  [ 'z', 't' ],
-			[ 'n', 'A' ], [ 'Q', 'x' ],  [ '~', 'j' ],
-			[ 'q', '€' ], [ '\\', '&' ], [ '^', '%' ],
-			[ 'G', 'f' ], [ '[', '+' ],  [ 'N', 'g' ],
-			[ 's', 'E' ], [ '<', 'X' ]
+			[ '5', '3' ],
+			[ 'e', '0' ],
+			[ 'f', 'a' ],
+			[ '6', 'c' ],
+			[ 'd', 'b' ],
+			[ '2', '1' ],
+			[ '9', '4' ],
+			[ '7', '8' ]
 		]);
 		this.plugboard = options.plugboard ?? new EnigmaPlugboard([
-			[ '.', 'Q' ], [ 'J', 'C' ],
-			[ 'T', 'u' ], [ 'l', 'c' ],
-			[ 'G', 'o' ], [ '|', 'b' ],
-			[ 'n', 'D' ], [ '4', '"' ],
-			[ 'Y', '+' ], [ ')', 'p' ]
+			[ '5', '9' ],
+			[ '0', 'b' ],
+			[ 'c', '2' ],
+			[ 'f', '3' ],
+			[ 'a', '6' ],
+			[ 'e', 'd' ],
+			[ '1', '8' ],
+			[ '7', '4' ]
 		]);
 	}
 
