@@ -27,3 +27,8 @@ export type VaultTranslatedType = {
 	password: string;
 	id: number;
 }
+
+export interface SearchOptions {
+	base: VaultTranslatedType[];
+	setFiltered: React.Dispatch<React.SetStateAction<VaultTranslatedType[]>>;
+}

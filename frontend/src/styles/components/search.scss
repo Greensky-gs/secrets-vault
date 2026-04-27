@@ -1,0 +1,14 @@
+.search_input {
+    text-align: center;
+	border: none;
+	width: 100%;
+	height: 4vh;
+	font-size: 2vh;
+	animation: comeFromTop 0.75s ease-out forwards;
+    color: white;
+    background: none;
+    border-bottom: white 2px solid;
+}
+.search_input:focus {
+  outline: none;
+}

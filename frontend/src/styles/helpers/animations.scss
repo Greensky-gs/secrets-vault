@@ -12,3 +12,11 @@
     opacity: 0;
   }
 }
+@keyframes comeFromTop {
+	from {
+		transform: translateY(-100%);
+	}
+	to {
+		transform: translateY(0);
+	}
+}

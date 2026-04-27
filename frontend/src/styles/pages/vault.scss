@@ -15,6 +15,7 @@
   flex-direction: column;
   align-items: center;
   border-radius: 20px;
+  margin: 15px 30px 30px 30px;
 }
 .vaultcard *:first-child {
   margin-bottom: 10px;
@@ -36,7 +37,8 @@
 .vaultcard .hider.disabled {
   animation: fadingout 0.4s forwards ease-in-out;
 }
-.vaultcard .delete {
+.vaultcard .delete,
+.vaultcard .edit {
   width: 28px;
   height: 28px;
   position: absolute;
@@ -46,6 +48,11 @@
   margin-right: 10px;
   transition: transform 0.2s ease-out;
 }
-.vaultcard .delete:hover {
+.vaultcard .edit {
+  left: 0;
+  margin-left: 10px;
+}
+.vaultcard .delete:hover,
+.vaultcard .edit:hover {
   transform: scale(1.2);
 }

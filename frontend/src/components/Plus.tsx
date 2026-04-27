@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ConnexionOption } from "../core/types";
 import Popup from 'reactjs-popup';
 import { useNavigate } from "react-router-dom";
+import { encrypt } from "../tools/encryption";
 
 const Plus = ({ option: { connexion }, increaser }: { option: ConnexionOption, increaser: () => void }) => {
 	const navigate = useNavigate();
@@ -28,10 +29,16 @@ const Plus = ({ option: { connexion }, increaser }: { option: ConnexionOption, i
 
 		if (!nameInput || !passwordInput) return alert("Missing the entries");
 
-		const name = connexion.enigma.digest(nameInput);
-		connexion.enigma.reset();
-		const password = connexion.enigma.digest(passwordInput);
-		connexion.enigma.reset();
+		const name = encrypt({
+			input: nameInput,
+			machine: connexion.enigma,
+			vault_phrase: connexion.vault_phrase
+		})
+		const password = encrypt({
+			input: passwordInput,
+			machine: connexion.enigma,
+			vault_phrase: connexion.vault_phrase
+		})
 
 		let signal = true;
 		const res = await fetch(`${connexion.api_url_base}/vault/add`, {

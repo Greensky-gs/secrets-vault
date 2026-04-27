@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Plus from "./Plus";
 import Card from './Card';
 import { EnigmaMachine } from "../structures/Enigma";
+import { decrypt } from "../tools/encryption";
+import Search from "./Search";
 
 const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 	const navigate = useNavigate();
@@ -27,6 +29,7 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 
 	const [vault, setVault] = useState([] as VaultTranslatedType[]);
 	const [updates, setUpdate] = useState(0);
+	const [filtered, setFiltered] = useState([] as VaultTranslatedType[]);
 	const increaseUpdate = () => setUpdate(updates + 1);
 
 	useEffect(() => {
@@ -42,10 +45,8 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 
 			const vaultResponse = json.data as VaultType[];
 			const response = vaultResponse.map(x => {
-				const name = enigma.digest(x.entry_name);
-				enigma.reset();
-				const password = enigma.digest(x.entry_password);
-				enigma.reset();
+				const name = decrypt({ input: x.entry_name, machine: enigma, vault_phrase: connexion.vault_phrase as string });
+				const password = decrypt({ input: x.entry_password, machine: enigma, vault_phrase: connexion.vault_phrase as string });
 
 				return {
 					name, password,
@@ -53,12 +54,14 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 				}
 			}) as VaultTranslatedType[];
 			setVault(response);
+			setFiltered(response);
 		})()
 	}, [updates])
 
 	return (<div className="vault">
+		<Search base={vault} setFiltered={setFiltered} />
 		<div className="vaultcontainer">
-			{vault.map((element, i) => (
+			{filtered.map((element, i) => (
 				<Card
 				key={i}
 				options={{
