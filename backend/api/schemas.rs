@@ -22,3 +22,10 @@ pub struct CreateVaultSchema {
 pub struct DeleteVault {
     pub vault_id: u128
 }
+
+#[derive(Serialize, Deserialize)]
+pub struct EditSchema {
+    pub vault_id: u128,
+    pub name: Option<String>,
+    pub password: Option<String>
+}

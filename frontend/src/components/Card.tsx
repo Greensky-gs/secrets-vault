@@ -30,7 +30,7 @@ const Card = ({ card, options, increaser }: { card: VaultTranslatedType, options
 				signal = false;
 				return alert("Internal server error");
 			}
-			if (err.code === 401 || err.code === 405) {
+			if (err.code === 401 || err.code === 403) {
 				signal = false;
 				return alert("You cannot do that");
 			}

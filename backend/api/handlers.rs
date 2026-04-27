@@ -262,3 +262,15 @@ pub async fn disconnect(
         "message": "ok"
     })));
 }
+
+pub async fn edit_vault(
+    State(data): State<Arc<Mutex<AppState>>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    Json(body): Json<schemas::EditSchema>
+) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    let allowed = data
+        .lock()
+        .await
+        .db.allowed(addr.ip())
+        .await;
+}

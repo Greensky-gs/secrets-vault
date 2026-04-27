@@ -25,6 +25,7 @@ pub async fn start_server(database: Database) {
         .route("/vault/get", get(handlers::vault))
         .route("/vault/add", post(handlers::add_entry))
         .route("/vault/delete", post(handlers::delete_vault))
+        .route("/vault/edit", post(handlers::edit_vault))
         .route("/account/connect", post(handlers::connect))
         .route("/account/create", post(handlers::create_account))
         .route("/account/disconnect", get(handlers::disconnect).post(handlers::disconnect))
