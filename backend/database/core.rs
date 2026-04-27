@@ -2,7 +2,7 @@ use std::{collections::HashMap, net::IpAddr};
 
 use chrono::Local;
 use sha2::{Digest, Sha256};
-use sqlx::{Execute, MySql, MySqlPool, QueryBuilder, mysql::MySqlArguments, query::Query};
+use sqlx::{Execute, MySql, MySqlPool, QueryBuilder};
 use crate::database::structures::*;
 
 pub struct Database {
@@ -78,7 +78,17 @@ impl Database {
             return (false, 0);
         }
 
-        let user = User::new(input_name, res[0].password.clone().unwrap(), res[0].id.try_into().unwrap());
+        let user = User::new(
+            input_name,
+            res[0]
+                .password
+                .clone()
+                .unwrap(),
+            res[0]
+                .id
+                .try_into()
+                .unwrap()
+            );
 
         let hashed_input = get_hashed(input_password);
 
@@ -129,7 +139,9 @@ impl Database {
         return Some(res[0].id.try_into().expect("Conversion"));
     }
     pub async fn allow(&mut self, ip: IpAddr, username: String) -> bool {
-        let id = self.get_uid_by_name(username).await;
+        let id = self
+            .get_uid_by_name(username)
+            .await;
         if id.is_none() {
             return false;
         }

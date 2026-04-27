@@ -13,8 +13,13 @@ use crate::api::server::{start_server};
 async fn main() -> anyhow::Result<()> {
     dotenv().ok();
     
-    let mut database = Database::new(&env::var("DATABASE_URL").expect("No database url provided")).await.expect("Database cannot be created");
-    database.prepare().await?;
+    let mut database = Database::new(&env::var("DATABASE_URL")
+        .expect("No database url provided"))
+        .await
+        .expect("Database cannot be created");
+    database
+        .prepare()
+        .await?;
 
     start_server(database).await; 
 
