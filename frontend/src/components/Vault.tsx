@@ -61,16 +61,19 @@ const Vault = ({ connexion, setConnexion }: ConnexionOption) => {
 	return (<div className="vault">
 		<Search base={vault} setFiltered={setFiltered} />
 		<div className="vaultcontainer">
-			{filtered.map((element, i) => (
-				<Card
-				key={i}
-				options={{
-					connexion,
-					setConnexion,
-				}}
-				increaser={increaseUpdate}
-				card={element}></Card>
-			))}
+			{filtered
+				.sort((a, b) => Math.max(a.name.length, a.password.length) - Math.max(b.name.length, b.password.length))
+				.map((element, i) => (
+					<Card
+					key={i}
+					options={{
+						connexion,
+						setConnexion,
+					}}
+					increaser={increaseUpdate}
+					card={element}></Card>
+				))
+			}
 		</div>
 		<Plus option={{ connexion, setConnexion }} increaser={increaseUpdate}/>
 	</div>);
