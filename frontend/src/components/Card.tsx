@@ -7,6 +7,7 @@ import { encrypt } from "../tools/encryption";
 const Card = ({ card, options, increaser }: { card: VaultTranslatedType, options: ConnexionOption, increaser: () => void }) => {
 	const navigate = useNavigate();
 	const [show, setShowed] = useState(false);
+	const [isFirst, setIsFirst] = useState(true);
 	const [open, setOpen] = useState(false);
 	const [nameInput, setNameInput] = useState('');
 	const [passwordInput, setPasswordInput] = useState('');
@@ -169,8 +170,11 @@ const Card = ({ card, options, increaser }: { card: VaultTranslatedType, options
 			show && navigator.clipboard.writeText(card.password)
 		}}>{card.password}</div>
 		<div
-		className={`hider ${show ? 'disabled' : 'enabled'}`}
-		onClick={() => setShowed(!show)}
+		className={`hider ${isFirst ? '' :show ? 'disabled' : 'enabled'}`}
+		onClick={() => {
+			setShowed(!show)
+			setIsFirst(false);
+		}}
 		onContextMenu={(e) => {
 			e.preventDefault()
 			show && navigator.clipboard.writeText(card.password)
