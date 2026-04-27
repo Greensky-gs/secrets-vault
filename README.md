@@ -39,6 +39,7 @@ You will need few tools to build the project :
 DATABASE_URL=mysql://user:password@host/databasename
 ```
 So it gives something like this for me : `mysql://guardian:123456@localhost/secrets_vault`
+
 5. Create the tables for MySQL (the backend won't compile otherwise)
   * Copy the content of [prepare.sql](./prepare.sql)
   * mariadb -u username -p *and then enter password*
