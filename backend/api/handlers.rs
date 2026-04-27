@@ -1,5 +1,6 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
+use chrono::{Duration, Local};
 use tokio::sync::Mutex;
 
 use axum::extract::ConnectInfo;
@@ -29,7 +30,7 @@ pub async fn connect(
         .db.check_connection(body.username.clone(), body.password)
         .await;
 
-    if res {
+    if res.0 {
         data
             .lock()
             .await
@@ -37,7 +38,9 @@ pub async fn connect(
             .await;
         return Ok(Json(json!({
             "status": "success",
-            "code": 200
+            "code": 200,
+            "user_id": res.1,
+            "expires_at": Local::now() + Duration::minutes(20)
         })));
     } else {
         return Ok(Json(json!({
@@ -206,21 +209,20 @@ pub async fn delete_vault(
         }))));
     }
     let id = id.unwrap();
-    let vault = data
+    let owner_id = data
         .lock()
         .await
-        .db.get_vault(id)
+        .db.get_vault_owner_id(body.vault_id)
         .await;
 
-    if vault.is_none() {
+    if owner_id.is_none() {
         return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
             "status": "fail",
             "message": "Internal server error"
         }))));
     }
-    let vault = vault.unwrap();
 
-    if !vault.iter().any(|el| el.id == body.vault_id) {
+    if owner_id.unwrap() != id {
         return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({
             "status": "fail",
             "message": "forbidden"
@@ -249,6 +251,18 @@ pub async fn disconnect(
     State(data): State<Arc<Mutex<AppState>>>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    let user_id = data
+        .lock()
+        .await
+        .db
+        .get_allowed_uid(addr.ip());
+    if let Some(id) = user_id {
+        data
+            .lock()
+            .await
+            .db
+            .disconnect(id);
+    }
     data
         .lock()
         .await
@@ -259,3 +273,69 @@ pub async fn disconnect(
         "message": "ok"
     })));
 }
+
+pub async fn edit_vault(
+    State(data): State<Arc<Mutex<AppState>>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    Json(body): Json<schemas::EditSchema>
+) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    let allowed = data
+        .lock()
+        .await
+        .db.allowed(addr.ip());
+
+    if !allowed {
+        return Err((StatusCode::UNAUTHORIZED, Json(serde_json::json!({
+            "message": "unauthorized",
+            "status": "fail"
+        }))));
+    }
+    let id = data
+        .lock()
+        .await
+        .db.get_allowed_uid(addr.ip());
+
+    if id.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+    let id = id.unwrap();
+    let owner_id = data
+        .lock()
+        .await
+        .db.get_vault_owner_id(body.vault_id)
+        .await;
+
+    if owner_id.is_none() {
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, Json(serde_json::json!({
+            "status": "fail",
+            "message": "Internal server error"
+        }))));
+    }
+
+    if owner_id.unwrap() != id {
+        return Err((StatusCode::FORBIDDEN, Json(serde_json::json!({
+            "status": "fail",
+            "message": "forbidden"
+        })))); 
+    }
+
+    let res = data
+        .lock()
+        .await
+        .db
+        .update_vault(
+            body.vault_id,
+            body.name,
+            body.password
+        )
+        .await;
+
+    return Ok(Json(json!({
+        "message": "ok",
+        "result": res
+    })));
+}
+

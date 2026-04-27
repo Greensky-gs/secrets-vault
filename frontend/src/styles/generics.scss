@@ -1,0 +1,17 @@
+.errormsg {
+  text-align: center;
+  font-size: .9rem;
+  border: yellow 2px solid;
+  width: fit-content;
+  background-color: red;
+  color: black;
+  padding: 10px 5px;
+  border-radius: 10px;
+}
+
+.mainpage {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: center;
+}

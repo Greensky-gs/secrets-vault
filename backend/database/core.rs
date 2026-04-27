@@ -2,7 +2,7 @@ use std::{collections::HashMap, net::IpAddr};
 
 use chrono::Local;
 use sha2::{Digest, Sha256};
-use sqlx::MySqlPool;
+use sqlx::{Execute, MySql, MySqlPool, QueryBuilder};
 use crate::database::structures::*;
 
 pub struct Database {
@@ -64,25 +64,35 @@ impl Database {
         Ok(true)
     }
 
-    pub async fn check_connection(&self, input_name: String, input_password: String) -> bool {
+    pub async fn check_connection(&self, input_name: String, input_password: String) -> (bool, u128) {
         let res = sqlx::query!(r#"SELECT password, id FROM users WHERE name=?"#, input_name)
             .fetch_all(&self.pool)
             .await;
         if let Err(error) = res {
             println!("Error: {:#}", error);
-            return false;
+            return (false, 0);
         }
         let res = res.unwrap();
 
         if res.len() != 1 {
-            return false;
+            return (false, 0);
         }
 
-        let user = User::new(input_name, res[0].password.clone().unwrap(), res[0].id.try_into().unwrap());
+        let user = User::new(
+            input_name,
+            res[0]
+                .password
+                .clone()
+                .unwrap(),
+            res[0]
+                .id
+                .try_into()
+                .unwrap()
+            );
 
         let hashed_input = get_hashed(input_password);
 
-        return hashed_input == user.password;
+        return (hashed_input == user.password, user.id);
     }
     
     pub async fn get_vault(&mut self, uid: u128) -> Option<Vec<VaultValue>> {
@@ -129,7 +139,9 @@ impl Database {
         return Some(res[0].id.try_into().expect("Conversion"));
     }
     pub async fn allow(&mut self, ip: IpAddr, username: String) -> bool {
-        let id = self.get_uid_by_name(username).await;
+        let id = self
+            .get_uid_by_name(username)
+            .await;
         if id.is_none() {
             return false;
         }
@@ -166,8 +178,13 @@ impl Database {
         let mut to_remove: Vec::<IpAddr> = Vec::new();
 
         for key in self.allowed_ips.keys() {
-            if self.allowed_ips.get(key).unwrap().expires_at.time() <= now.time() {
-                to_remove.push(key.clone());
+            if self
+                .allowed_ips
+                .get(key)
+                .unwrap()
+                .expires_at
+                .time() <= now.time() {
+                    to_remove.push(key.clone());
             }
         }
 
@@ -202,7 +219,12 @@ impl Database {
     }
 
     pub async fn insert_vault_entry(&self, name: String, password: String, uuid: u128) -> Option<bool> {
-        let res = sqlx::query!("INSERT INTO vault (entry_name, entry_password, uuid) VALUES (?, ?, ?)", name, password, uuid.to_string())
+        let res = sqlx::query!(
+            r#"INSERT INTO vault (entry_name, entry_password, uuid) VALUES (?, ?, ?)"#,
+            name,
+            password,
+            uuid.to_string()
+        )
             .execute(&self.pool)
             .await;
 
@@ -231,5 +253,70 @@ impl Database {
 
     pub fn unallow(&mut self, ip: IpAddr) {
         self.allowed_ips.remove(&ip);
+    }
+    pub fn disconnect(&mut self, uid: u128) {
+        let mut to_remove: Vec::<IpAddr> = Vec::new();
+        for item in self.allowed_ips.iter() {
+            if item.1.uuid == uid {
+                to_remove.push(*item.0);
+            }
+        }
+
+        for key in to_remove {
+            self.allowed_ips.remove(&key);
+        }
+    }
+    
+    pub async fn get_vault_owner_id(&self, vault_id: u128) -> Option<u128> {
+        let res = sqlx::query!("SELECT uuid FROM vault WHERE id=?", vault_id.to_string())
+            .fetch_one(&self.pool)
+            .await;
+        if let Err(error) = res {
+            println!("{:#}", error);
+            return None;
+        }
+
+        return Some(res
+            .unwrap()
+            .uuid
+            .expect("User id cannot be null")
+            .try_into()
+            .expect("Conversion")
+        );
+    }
+    pub async fn update_vault(&self, vault_id: u128, name: Option<String>, password: Option<String>) -> bool {
+        if name.is_none() && password.is_none() {
+            return false;
+        }
+        let mut query_builder: QueryBuilder<MySql> = QueryBuilder::new("UPDATE vault SET ");
+
+        if let Some(ref value) = name {
+            query_builder.push("entry_name = ");
+            query_builder.push_bind(value);
+        }
+        if let Some(ref value) = password {
+            if name.is_some() {
+                query_builder.push(", ");
+            }
+            query_builder.push("entry_password = ");
+            query_builder.push_bind(value);
+        }
+        query_builder.push(" WHERE id = ");
+        query_builder.push_bind(vault_id.to_string());
+
+        let query = query_builder.build();
+
+        dbg!(query.sql());
+        let res = query
+            .execute(&self.pool)
+            .await;
+        if let Err(error) = res {
+            println!("{:#}", error);
+            return false;
+        }
+        let affect = res
+            .unwrap()
+            .rows_affected();
+        return affect > 0;
     }
 }

@@ -1,0 +1,19 @@
+// Colors
+$bg-color: #131416;
+$head-color: #010102;
+$head-border: #1c1c27;
+$white: #dddddd;
+$black: rgba(0, 0, 0, 0.8);
+
+// Settings
+body {
+    background-color: $bg-color;
+    color: $white;
+    font-family: Arial, Helvetica, sans-serif;
+}
+html {
+    height: 100%;
+}
+.clickable:hover {
+    cursor: pointer;
+}
