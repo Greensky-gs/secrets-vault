@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import { Connexion } from './core/types';
 import User from './pages/User';
+import Signup from './pages/Signup';
 import { getSession } from './tools/session';
 
 const App = () => {
@@ -30,6 +31,7 @@ const App = () => {
             <Routes>
 				<Route path="/" element={<Home connexion={connexion} setConnexion={setConnexion} />}></Route>
 				<Route path="/login" element={<Login connexion={connexion} setConnexion={setConnexion} />}></Route>
+				<Route path="/signup" element={<Signup connexion={connexion} setConnexion={setConnexion} />}></Route>
 				<Route path="/user" element={<User connexion={connexion} setConnexion={setConnexion} />}></Route>
             </Routes>
         </BrowserRouter>

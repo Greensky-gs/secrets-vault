@@ -1,10 +1,11 @@
 @import './_settings';
-@import './generics';
+@import './components/account';
 @import './components/bar';
-@import './components/logininfo';
 @import './components/loginform';
+@import './components/logininfo';
 @import './components/plus';
 @import './components/search';
-@import './pages/vault';
-@import './pages/userinfo';
+@import './generics';
 @import './helpers/animations';
+@import './pages/userinfo';
+@import './pages/vault';
