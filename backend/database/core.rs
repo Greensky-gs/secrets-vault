@@ -178,8 +178,13 @@ impl Database {
         let mut to_remove: Vec::<IpAddr> = Vec::new();
 
         for key in self.allowed_ips.keys() {
-            if self.allowed_ips.get(key).unwrap().expires_at.time() <= now.time() {
-                to_remove.push(key.clone());
+            if self
+                .allowed_ips
+                .get(key)
+                .unwrap()
+                .expires_at
+                .time() <= now.time() {
+                    to_remove.push(key.clone());
             }
         }
 
@@ -214,7 +219,12 @@ impl Database {
     }
 
     pub async fn insert_vault_entry(&self, name: String, password: String, uuid: u128) -> Option<bool> {
-        let res = sqlx::query!("INSERT INTO vault (entry_name, entry_password, uuid) VALUES (?, ?, ?)", name, password, uuid.to_string())
+        let res = sqlx::query!(
+            r#"INSERT INTO vault (entry_name, entry_password, uuid) VALUES (?, ?, ?)"#,
+            name,
+            password,
+            uuid.to_string()
+        )
             .execute(&self.pool)
             .await;
 
@@ -243,6 +253,18 @@ impl Database {
 
     pub fn unallow(&mut self, ip: IpAddr) {
         self.allowed_ips.remove(&ip);
+    }
+    pub fn disconnect(&mut self, uid: u128) {
+        let mut to_remove: Vec::<IpAddr> = Vec::new();
+        for item in self.allowed_ips.iter() {
+            if item.1.uuid == uid {
+                to_remove.push(*item.0);
+            }
+        }
+
+        for key in to_remove {
+            self.allowed_ips.remove(&key);
+        }
     }
     
     pub async fn get_vault_owner_id(&self, vault_id: u128) -> Option<u128> {

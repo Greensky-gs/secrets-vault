@@ -251,6 +251,18 @@ pub async fn disconnect(
     State(data): State<Arc<Mutex<AppState>>>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<serde_json::Value>)> {
+    let user_id = data
+        .lock()
+        .await
+        .db
+        .get_allowed_uid(addr.ip());
+    if let Some(id) = user_id {
+        data
+            .lock()
+            .await
+            .db
+            .disconnect(id);
+    }
     data
         .lock()
         .await
