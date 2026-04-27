@@ -46,6 +46,7 @@ So it gives something like this for me : `mysql://guardian:123456@localhost/secr
   * `> use database_name;`
   * Paste the content of the file
   * `> exit;`
+6. Configure the url ; go in `frontend/App.tsx`, find the line `api_base_url: "http://127.47.47.1:30003",`, and replace the url by the actual url
 
 ### Installation
 

@@ -1,4 +1,5 @@
 import { EnigmaMachine } from "../structures/Enigma";
+import { generateEnigma } from "../structures/generate";
 
 const get_xor_key = (input: string, key: string): string => {
 	let res = key;
@@ -56,4 +57,20 @@ export const decrypt = ({ input, machine, vault_phrase }: { machine: EnigmaMachi
 	const result = xorDecrypt(enigmed, vault_phrase);
 
 	return result;
+}
+
+export const encrypt_credentials = ({ username, password }: {
+	username: string;
+	password: string;
+}) => {
+	let key = username;
+	while (key.length < 16) {
+		key+=username;
+	}
+
+	const machine = generateEnigma(key);
+	return {
+		username: encrypt({ input: username, machine: machine, vault_phrase: key }),
+		password: encrypt({ input: password, machine: machine, vault_phrase: key })
+	};
 }

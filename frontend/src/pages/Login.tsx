@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ConnexionOption } from "../core/types";
 import { useNavigate } from "react-router-dom";
 import { saveSession } from "../tools/session";
+import { encrypt_credentials } from "../tools/encryption";
 
 const LoginPage = ({ connexion, setConnexion }: ConnexionOption) => {
 	const [errorContent, setErrorContent] = useState('');
@@ -29,9 +30,9 @@ const LoginPage = ({ connexion, setConnexion }: ConnexionOption) => {
 			headers: {
 				'Content-type': 'application/json',
 			},
-			body: JSON.stringify({
+			body: JSON.stringify(encrypt_credentials({
 				username, password
-			})
+			}))
 		}).catch(() => {});
 		if (!res) {
 			console.log(res);
@@ -71,7 +72,7 @@ const LoginPage = ({ connexion, setConnexion }: ConnexionOption) => {
 
 	return (
 		<div className="loginpage">
-			<h1>Connection</h1>
+			<h1>Log IN</h1>
 			<hr />
 			{
 				errorContent == '' ? (null) : (
@@ -82,6 +83,7 @@ const LoginPage = ({ connexion, setConnexion }: ConnexionOption) => {
 				<input type="text" className="username" id="username" placeholder="username"></input>
 				<input type="password" className="password" id="password" placeholder="password"></input>
 				<button type="button" className="submitbutton clickable" id="submitbutton" onClick={connect_callback}>Valider</button>
+				<div className="redirect clickable" onClick={() => navigate("/signup")}>Don't have an account ? Sign up</div>
 			</div>
 		</div>
 	);
