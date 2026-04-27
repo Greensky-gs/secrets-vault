@@ -280,24 +280,21 @@ impl Database {
             query_builder.push_bind(value);
         }
         query_builder.push(" WHERE id = ");
-        dbg!("vault_id = {}", vault_id);
         query_builder.push_bind(vault_id.to_string());
 
-        let query = query_builder
-            .build()
-            .sql();
+        let query = query_builder.build();
 
-        dbg!(query);
-        let res = sqlx::query(query)
-            .bind(name.clone())
-            .bind(password.clone())
-            .bind(vault_id.to_string())
+        dbg!(query.sql());
+        let res = query
             .execute(&self.pool)
             .await;
         if let Err(error) = res {
             println!("{:#}", error);
             return false;
         }
-        return res.unwrap().rows_affected() > 0;
+        let affect = res
+            .unwrap()
+            .rows_affected();
+        return affect > 0;
     }
 }
