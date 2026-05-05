@@ -1,5 +1,17 @@
 .headbar {
+  width: 100%;
+}
+.headbar .components {
     width: 100%;
     text-align: center;
     font-size: 1.1rem;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.headbar .components img {
+  width: 64px;
 }
